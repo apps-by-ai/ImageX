@@ -73,7 +73,12 @@ function StatusBadge({ status }) {
     error: "Could not process",
     cancelled: "Cancelled",
   };
-  return <span className={`compress-status status-${status}`}>{labels[status] ?? status}</span>;
+  return (
+    <span className={`compress-status status-${status}`}>
+      {status === "processing" && <LoaderCircle className="spin-icon" aria-hidden="true" size={12} />}
+      {labels[status] ?? status}
+    </span>
+  );
 }
 
 function ImageRow({ item, onDownload, onRetry, onRemove, canRetry, disabled }) {
@@ -97,8 +102,9 @@ function ImageRow({ item, onDownload, onRetry, onRemove, canRetry, disabled }) {
           <p className="compress-row-error"><AlertCircle aria-hidden="true" size={14} /> {item.error}</p>
         )}
         {item.status === "processing" && (
-          <div className="compress-row-progress" aria-label={`Compressing ${item.file.name}`}>
-            <span style={{ width: `${item.progress}%` }} />
+          <div className="compress-row-progress" role="progressbar" aria-label={`Compressing ${item.file.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progress}>
+            <span className="compress-row-progress-fill" style={{ width: `${item.progress}%` }} />
+            <i className="compress-progress-activity" aria-hidden="true" />
           </div>
         )}
         {item.result && (
@@ -200,6 +206,7 @@ export function ImageCompressorTool() {
   const completedCount = queue.items.filter((item) => item.status === "completed").length;
   const failedCount = queue.items.filter((item) => ["error", "cancelled"].includes(item.status)).length;
   const activeItem = queue.items.find((item) => item.status === "processing");
+  const hasFilesCheckingFormat = queue.items.some((item) => item.status === "checking");
   const settledCount = completedCount + failedCount;
   const overallProgress = queue.items.length
     ? Math.round(((settledCount + (activeItem?.progress ?? 0) / 100) / queue.items.length) * 100)
@@ -325,10 +332,13 @@ export function ImageCompressorTool() {
                 </button>
               </div>
               {queue.isRunning && (
-                <div className="overall-progress-block">
-                  <div className="overall-progress-label"><span>Overall progress</span><strong>{overallProgress}%</strong></div>
-                  <progress value={overallProgress} max="100" aria-label="Overall compression progress" />
-                  {activeItem && <span className="overall-active-name">Working on {activeItem.file.name} · {activeItem.progress}%</span>}
+              <div className="overall-progress-block">
+                <div className="overall-progress-label"><span>Overall progress</span><strong>{overallProgress}%</strong></div>
+                <div className="overall-progress-track" role="progressbar" aria-label="Overall compression progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={overallProgress}>
+                  <span className="overall-progress-fill" style={{ width: `${overallProgress}%` }} />
+                  <i className="compress-progress-activity" aria-hidden="true" />
+                </div>
+                {activeItem && <span className="overall-active-name">Working on {activeItem.file.name} · {activeItem.progress}%</span>}
                 </div>
               )}
               <div className="compress-file-list">
@@ -380,9 +390,11 @@ export function ImageCompressorTool() {
 
           <div className="setting-block quality-setting">
             <div className="setting-label-row"><label htmlFor="quality-slider">Image quality</label><output htmlFor="quality-slider">{quality}%</output></div>
-            <input id="quality-slider" className="quality-slider" type="range" min="10" max="100" step="1" value={quality} onChange={(event) => setQuality(Number(event.target.value))} disabled={queue.isRunning || (queue.items.length > 0 && !hasLossyFiles)} />
+            <input id="quality-slider" className="quality-slider" type="range" min="10" max="100" step="1" value={quality} onChange={(event) => setQuality(Number(event.target.value))} disabled={queue.isRunning || (queue.items.length > 0 && !hasLossyFiles && !hasFilesCheckingFormat)} />
             <div className="slider-ends"><span>Smaller file</span><span>More detail</span></div>
-            {queue.items.length > 0 && !hasLossyFiles ? (
+            {queue.items.length > 0 && !hasLossyFiles && hasFilesCheckingFormat ? (
+              <p className="setting-help">Checking image format. Quality applies to JPEG and WebP; PNG remains lossless.</p>
+            ) : queue.items.length > 0 && !hasLossyFiles ? (
               <p className="setting-help">PNG uses lossless encoding; this quality control applies to JPEG and WebP only.</p>
             ) : (
               <p className="setting-help">Controls lossy JPEG and WebP output. PNG remains lossless.</p>

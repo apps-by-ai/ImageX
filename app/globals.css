@@ -518,10 +518,10 @@ a:focus-visible {
 .overall-progress-block { border-top: 1px solid #edf0eb; padding: 12px 18px 13px; }
 .overall-progress-label { display: flex; justify-content: space-between; color: #748077; font-size: 0.68rem; }
 .overall-progress-label strong { color: #38563f; }
-.overall-progress-block progress { display: block; width: 100%; height: 5px; margin-top: 9px; overflow: hidden; border: 0; border-radius: 9px; background: #e8eee4; accent-color: #6d984d; }
-.overall-progress-block progress::-webkit-progress-bar { border-radius: 9px; background: #e8eee4; }
-.overall-progress-block progress::-webkit-progress-value { border-radius: 9px; background: #6d984d; transition: width 160ms linear; }
-.overall-progress-block progress::-moz-progress-bar { border-radius: 9px; background: #6d984d; }
+.overall-progress-track { position: relative; width: 100%; height: 6px; margin-top: 9px; overflow: hidden; border-radius: 9px; background: #e8eee4; }
+.overall-progress-fill { display: block; height: 100%; border-radius: inherit; background: #6d984d; transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.compress-progress-activity { position: absolute; top: 0; left: -24%; width: 24%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.62), transparent); animation: progress-sweep 1.35s ease-in-out infinite; pointer-events: none; }
+@keyframes progress-sweep { from { left: -24%; } to { left: 100%; } }
 .overall-active-name { display: block; overflow: hidden; margin-top: 7px; color: #829087; font-size: 0.64rem; text-overflow: ellipsis; white-space: nowrap; }
 .compress-file-list { max-height: 680px; overflow: auto; }
 .compress-file-row { position: relative; display: flex; min-height: 82px; align-items: center; gap: 9px; border-top: 1px solid #edf0eb; padding: 12px 12px 12px 15px; }
@@ -534,14 +534,14 @@ a:focus-visible {
 .compress-file-name { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
 .compress-file-name strong { overflow: hidden; font-size: 0.72rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .compress-file-name span { color: #8a948d; font-size: 0.62rem; }
-.compress-status { justify-self: end; border-radius: 999px; background: #f2f4f0; padding: 5px 8px; color: #77827a; font-size: 0.58rem; font-weight: 650; white-space: nowrap; }
+.compress-status { display: inline-flex; align-items: center; justify-self: end; gap: 4px; border-radius: 999px; background: #f2f4f0; padding: 5px 8px; color: #77827a; font-size: 0.58rem; font-weight: 650; white-space: nowrap; }
 .status-checking,.status-queued { background: #f2f4f0; color: #77827a; }
 .status-processing { background: #eff6e8; color: #557844; }
 .status-completed { background: #eaf5e0; color: #4d773f; }
 .status-error { background: #fff0ed; color: #ac5143; }
 .status-cancelled { background: #f3f0e9; color: #8e7650; }
 .compress-row-progress { position: absolute; right: 15px; bottom: 0; left: 15px; height: 2px; background: #e8eee4; }
-.compress-row-progress span { display: block; height: 100%; background: #78a44e; transition: width 180ms linear; }
+.compress-row-progress-fill { display: block; height: 100%; border-radius: inherit; background: #78a44e; transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1); }
 .compress-file-actions { display: flex; flex: 0 0 auto; gap: 3px; }
 .icon-button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #78847b; cursor: pointer; transition: border-color 150ms ease, background 150ms ease, color 150ms ease; }
 .icon-button:hover { border-color: #e1e8dd; background: #f4f7f1; color: #28432f; }
@@ -849,6 +849,10 @@ html[data-theme="dark"] .metadata-privacy-note { border-color: var(--line); }
 html[data-theme="dark"] .compress-file-row.is-processing,
 html[data-theme="dark"] .compress-settings,
 html[data-theme="dark"] .compress-dropzone.dropzone-active { background: var(--surface-subtle); }
+html[data-theme="dark"] .overall-progress-track,
+html[data-theme="dark"] .compress-row-progress { background: #303b33; }
+html[data-theme="dark"] .overall-progress-fill,
+html[data-theme="dark"] .compress-row-progress-fill { background: #8eb56c; }
 html[data-theme="dark"] .compress-thumbnails img,
 html[data-theme="dark"] .compress-thumbnails > svg,
 html[data-theme="dark"] .preview-divider { border-color: var(--line); background: #1d2921; }
